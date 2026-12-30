@@ -16,6 +16,7 @@ public interface WarehouseStockRepository extends JpaRepository<WarehouseStock, 
 
     Optional<WarehouseStock> findByWarehouseIdAndBatchId(Long warehouseId, Long batchId);
 
+    // FEFO order: dated non-expired batches first, null-expiry items last
     @Query("""
             SELECT ws FROM WarehouseStock ws
             WHERE ws.batch.product.id = :productId
@@ -87,6 +88,7 @@ public interface WarehouseStockRepository extends JpaRepository<WarehouseStock, 
             """)
     List<Object[]> findWarehouseStockSummary(@Param("today") LocalDate today);
 
+    // only counts non-expired stock so low-stock matches available stock on dashboard
     @Query("""
             SELECT p,
                    COALESCE(SUM(CASE WHEN (b.expiryDate IS NULL OR b.expiryDate >= :today) THEN ws.quantity ELSE 0 END), 0)

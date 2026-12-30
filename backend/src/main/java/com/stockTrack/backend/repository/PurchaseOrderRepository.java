@@ -1,5 +1,7 @@
 package com.stockTrack.backend.repository;
 
+// purchase order queries
+
 import com.stockTrack.backend.entity.PurchaseOrder;
 import com.stockTrack.backend.entity.PurchaseOrderStatus;
 import org.springframework.data.domain.Page;

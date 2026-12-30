@@ -1,5 +1,7 @@
 package com.stockTrack.backend.service;
 
+// ledger read logic
+
 import com.stockTrack.backend.entity.MovementType;
 import com.stockTrack.backend.entity.StockMovement;
 import com.stockTrack.backend.exception.ResourceNotFoundException;

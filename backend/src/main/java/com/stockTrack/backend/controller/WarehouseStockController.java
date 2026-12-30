@@ -1,5 +1,7 @@
 package com.stockTrack.backend.controller;
 
+// read-only stock API
+
 import com.stockTrack.backend.entity.WarehouseStock;
 import com.stockTrack.backend.service.WarehouseStockService;
 import lombok.RequiredArgsConstructor;

@@ -1,5 +1,7 @@
 package com.stockTrack.backend.controller;
 
+// read-only ledger API
+
 import com.stockTrack.backend.entity.MovementType;
 import com.stockTrack.backend.entity.StockMovement;
 import com.stockTrack.backend.service.StockMovementService;

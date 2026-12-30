@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// shared pagination bar
 defineProps<{
   page: number
   totalPages: number

@@ -1,5 +1,7 @@
 package com.stockTrack.backend.entity;
 
+// ledger movement types
+
 public enum MovementType {
     PURCHASE,
     SALE,

@@ -1,5 +1,7 @@
 package com.stockTrack.backend.repository;
 
+// user queries
+
 import com.stockTrack.backend.entity.Role;
 import com.stockTrack.backend.entity.User;
 import org.springframework.data.domain.Page;

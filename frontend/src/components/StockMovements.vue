@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// ledger view
 import { onMounted, ref } from 'vue'
 import api, { extractErrorMessage } from '../services/api'
 import type { MovementType, PageResponse, StockMovement, Warehouse } from '../types'

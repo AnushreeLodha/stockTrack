@@ -1,5 +1,7 @@
 package com.stockTrack.backend.controller;
 
+// manual adjustment API
+
 import com.stockTrack.backend.dto.StockAdjustmentRequest;
 import com.stockTrack.backend.entity.WarehouseStock;
 import com.stockTrack.backend.service.AdjustmentService;

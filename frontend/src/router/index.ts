@@ -38,6 +38,7 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
+  // restore session from /auth/me once on initial page load
   if (!auth.initialized) {
     await auth.fetchCurrentUser()
   }

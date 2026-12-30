@@ -16,6 +16,7 @@ api.interceptors.response.use(
   (error) => {
     const status = error?.response?.status
     const url = error?.config?.url || ''
+    // skip auth calls so invalid login/session checks don't loop back to /login
     if (
       status === 401 &&
       !url.includes('/auth/login') &&

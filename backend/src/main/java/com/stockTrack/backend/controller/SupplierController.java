@@ -1,5 +1,7 @@
 package com.stockTrack.backend.controller;
 
+// supplier CRUD API
+
 import com.stockTrack.backend.dto.MessageResponse;
 import com.stockTrack.backend.entity.Supplier;
 import com.stockTrack.backend.service.SupplierService;

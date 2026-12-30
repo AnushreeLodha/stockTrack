@@ -1,3 +1,4 @@
+// auth pinia store
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import api from '../services/api'

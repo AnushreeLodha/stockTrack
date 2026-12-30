@@ -1,5 +1,7 @@
 package com.stockTrack.backend.repository;
 
+// category queries
+
 import com.stockTrack.backend.entity.Category;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

@@ -1,5 +1,7 @@
 package com.stockTrack.backend.controller;
 
+// dashboard endpoints
+
 import com.stockTrack.backend.dto.DashboardResponse;
 import com.stockTrack.backend.dto.StaffDashboardResponse;
 import com.stockTrack.backend.service.DashboardService;

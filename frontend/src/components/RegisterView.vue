@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// signup form
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { extractErrorMessage } from '../services/api'

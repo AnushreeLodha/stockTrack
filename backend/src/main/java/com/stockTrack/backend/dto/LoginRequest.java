@@ -1,5 +1,7 @@
 package com.stockTrack.backend.dto;
 
+// login payload
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 

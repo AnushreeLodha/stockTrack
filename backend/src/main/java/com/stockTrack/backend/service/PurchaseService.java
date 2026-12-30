@@ -45,6 +45,7 @@ public class PurchaseService {
         PurchaseOrder order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Purchase order not found: " + orderId));
 
+        // stop double receiving the same order (would duplicate batches and stock)
         if (order.getStatus() == PurchaseOrderStatus.RECEIVED) {
             throw new ConflictException("Purchase order #" + orderId + " has already been received");
         }
@@ -69,6 +70,7 @@ public class PurchaseService {
         for (PurchaseOrderItem item : items) {
             ReceivePurchaseItemRequest override = overrides.get(item.getId());
 
+            // use custom batch number if given, otherwise generate a unique one
             String batchNumber = (override != null && override.batchNumber() != null && !override.batchNumber().isBlank())
                     ? override.batchNumber().trim()
                     : generateBatchNumber(orderId, item.getId());

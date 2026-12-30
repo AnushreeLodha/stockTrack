@@ -1,5 +1,7 @@
 package com.stockTrack.backend.controller;
 
+// receive purchase API
+
 import com.stockTrack.backend.dto.ReceivePurchaseRequest;
 import com.stockTrack.backend.entity.PurchaseOrder;
 import com.stockTrack.backend.service.PurchaseService;

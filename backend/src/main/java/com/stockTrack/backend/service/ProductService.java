@@ -1,5 +1,7 @@
 package com.stockTrack.backend.service;
 
+// product logic
+
 import com.stockTrack.backend.entity.Category;
 import com.stockTrack.backend.entity.Product;
 import com.stockTrack.backend.exception.ConflictException;

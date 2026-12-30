@@ -1,5 +1,7 @@
 package com.stockTrack.backend.repository;
 
+// sales item queries
+
 import com.stockTrack.backend.entity.SalesOrderItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

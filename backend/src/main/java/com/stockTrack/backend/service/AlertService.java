@@ -1,5 +1,7 @@
 package com.stockTrack.backend.service;
 
+// low stock and expiry alerts
+
 import com.stockTrack.backend.dto.LowStockAlertDto;
 import com.stockTrack.backend.dto.NearExpiryAlertDto;
 import com.stockTrack.backend.entity.Product;

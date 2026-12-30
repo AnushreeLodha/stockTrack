@@ -1,5 +1,7 @@
 package com.stockTrack.backend.entity;
 
+// warehouses table
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;

@@ -38,6 +38,7 @@ public class AdjustmentService {
             stock.setQuantity(stock.getQuantity() + quantity);
             movementType = MovementType.ADJUSTMENT_IN;
         } else if ("DECREASE".equals(type)) {
+            // keep stock from going negative
             if (stock.getQuantity() < quantity) {
                 throw new InsufficientStockException(
                         "Insufficient stock to decrease. Available: " + stock.getQuantity() + ", requested: " + quantity

@@ -1,5 +1,7 @@
 package com.stockTrack.backend.controller;
 
+// batch CRUD API
+
 import com.stockTrack.backend.dto.MessageResponse;
 import com.stockTrack.backend.entity.ProductBatch;
 import com.stockTrack.backend.service.ProductBatchService;

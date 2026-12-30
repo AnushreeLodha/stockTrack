@@ -1,5 +1,7 @@
 package com.stockTrack.backend.service;
 
+// user management and BCrypt
+
 import com.stockTrack.backend.entity.Role;
 import com.stockTrack.backend.entity.User;
 import com.stockTrack.backend.exception.BadRequestException;

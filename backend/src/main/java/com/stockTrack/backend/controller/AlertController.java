@@ -1,5 +1,7 @@
 package com.stockTrack.backend.controller;
 
+// alert endpoints
+
 import com.stockTrack.backend.dto.LowStockAlertDto;
 import com.stockTrack.backend.dto.NearExpiryAlertDto;
 import com.stockTrack.backend.service.AlertService;

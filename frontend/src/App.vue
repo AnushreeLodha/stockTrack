@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// root shell
 import { useRoute } from 'vue-router'
 import AppLayout from './components/AppLayout.vue'
 

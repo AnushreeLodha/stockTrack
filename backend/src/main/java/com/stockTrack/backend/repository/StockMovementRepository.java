@@ -1,5 +1,7 @@
 package com.stockTrack.backend.repository;
 
+// ledger queries
+
 import com.stockTrack.backend.entity.MovementType;
 import com.stockTrack.backend.entity.StockMovement;
 import org.springframework.data.domain.Page;

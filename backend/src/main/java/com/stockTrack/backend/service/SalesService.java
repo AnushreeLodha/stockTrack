@@ -56,6 +56,7 @@ public class SalesService {
                 throw new BadRequestException("Invalid sale quantity for product: " + item.getProduct().getName());
             }
 
+            // pull non-expired batches sorted earliest expiry first (null expiry goes last)
             List<WarehouseStock> stocks = stockRepository.findAvailableForFefo(
                     item.getProduct().getId(),
                     order.getWarehouse().getId(),
@@ -67,6 +68,7 @@ public class SalesService {
                 totalAvailable += stock.getQuantity();
             }
 
+            // throws inside @Transactional so any earlier item deductions roll back
             if (totalAvailable < required) {
                 throw new InsufficientStockException(
                         "Insufficient stock for " + item.getProduct().getName()

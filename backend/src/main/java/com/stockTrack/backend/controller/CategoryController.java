@@ -1,5 +1,7 @@
 package com.stockTrack.backend.controller;
 
+// category CRUD API
+
 import com.stockTrack.backend.dto.MessageResponse;
 import com.stockTrack.backend.entity.Category;
 import com.stockTrack.backend.service.CategoryService;

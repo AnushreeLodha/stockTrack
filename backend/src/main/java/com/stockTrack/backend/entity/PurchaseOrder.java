@@ -1,5 +1,7 @@
 package com.stockTrack.backend.entity;
 
+// purchase_orders table
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

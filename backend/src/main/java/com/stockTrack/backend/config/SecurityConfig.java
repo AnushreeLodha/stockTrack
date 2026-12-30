@@ -56,8 +56,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/login", "/auth/register", "/auth/logout").permitAll()
                         .requestMatchers("/users/**").hasRole("ADMIN")
+                        // staff gets a separate dashboard without financial totals
                         .requestMatchers("/dashboard/staff").hasAnyRole("ADMIN", "STAFF")
                         .requestMatchers("/dashboard").hasRole("ADMIN")
+                        // staff can GET master tables for dropdowns, only admin can change them
                         .requestMatchers(HttpMethod.POST,
                                 "/categories/**",
                                 "/products/**",
@@ -79,6 +81,7 @@ public class SecurityConfig {
                         ).hasRole("ADMIN")
                         .anyRequest().hasAnyRole("ADMIN", "STAFF")
                 )
+                // return JSON instead of redirecting to a login HTML page
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) -> {
                             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

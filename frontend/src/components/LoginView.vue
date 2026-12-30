@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// login form
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'

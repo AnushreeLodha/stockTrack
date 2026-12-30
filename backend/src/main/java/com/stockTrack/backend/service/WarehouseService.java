@@ -1,5 +1,7 @@
 package com.stockTrack.backend.service;
 
+// warehouse logic
+
 import com.stockTrack.backend.entity.Warehouse;
 import com.stockTrack.backend.exception.ResourceNotFoundException;
 import com.stockTrack.backend.repository.WarehouseRepository;

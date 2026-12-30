@@ -1,5 +1,7 @@
 package com.stockTrack.backend.dto;
 
+// staff dashboard payload
+
 import com.stockTrack.backend.entity.StockMovement;
 
 import java.util.List;

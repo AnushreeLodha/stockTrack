@@ -1,5 +1,7 @@
 package com.stockTrack.backend.service;
 
+// category logic
+
 import com.stockTrack.backend.entity.Category;
 import com.stockTrack.backend.exception.ConflictException;
 import com.stockTrack.backend.exception.ResourceNotFoundException;

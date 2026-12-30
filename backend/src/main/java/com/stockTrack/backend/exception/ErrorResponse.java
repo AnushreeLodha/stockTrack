@@ -1,5 +1,7 @@
 package com.stockTrack.backend.exception;
 
+// JSON error format
+
 import java.time.LocalDateTime;
 import java.util.Map;
 

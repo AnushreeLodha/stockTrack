@@ -53,6 +53,7 @@ public class AuthController {
         user.setActive(true);
         user = userRepository.save(user);
 
+        // sign the new user in right away so they land on their role dashboard
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(normalizedEmail, request.password())
         );

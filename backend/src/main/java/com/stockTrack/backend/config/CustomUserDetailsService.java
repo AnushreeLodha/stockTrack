@@ -1,5 +1,7 @@
 package com.stockTrack.backend.config;
 
+// load user by email
+
 import com.stockTrack.backend.entity.User;
 import com.stockTrack.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;

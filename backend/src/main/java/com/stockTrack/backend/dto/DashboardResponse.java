@@ -1,5 +1,7 @@
 package com.stockTrack.backend.dto;
 
+// admin dashboard payload
+
 import com.stockTrack.backend.entity.StockMovement;
 
 import java.math.BigDecimal;

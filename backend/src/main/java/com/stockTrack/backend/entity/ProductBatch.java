@@ -1,5 +1,7 @@
 package com.stockTrack.backend.entity;
 
+// product_batches table
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

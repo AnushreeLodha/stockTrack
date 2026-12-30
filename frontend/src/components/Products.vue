@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// products page
 import { onMounted, ref } from 'vue'
 import api, { extractErrorMessage } from '../services/api'
 import { useAuthStore } from '../stores/auth'

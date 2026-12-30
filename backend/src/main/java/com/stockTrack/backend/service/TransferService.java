@@ -48,6 +48,7 @@ public class TransferService {
             );
         }
 
+        // deduct source and credit destination in the same transaction
         sourceStock.setQuantity(sourceStock.getQuantity() - quantity);
         stockRepository.save(sourceStock);
 
@@ -66,6 +67,7 @@ public class TransferService {
 
         LocalDateTime now = LocalDateTime.now();
 
+        // write both legs of the transfer to the ledger
         StockMovement out = new StockMovement();
         out.setProduct(sourceStock.getBatch().getProduct());
         out.setWarehouse(sourceStock.getWarehouse());

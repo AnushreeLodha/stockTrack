@@ -1,5 +1,7 @@
 package com.stockTrack.backend.config;
 
+// logged-in user lookup
+
 import com.stockTrack.backend.entity.User;
 import com.stockTrack.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;

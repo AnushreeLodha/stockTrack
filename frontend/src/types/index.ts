@@ -1,3 +1,4 @@
+// shared API types
 export type Role = 'ADMIN' | 'STAFF'
 export type PurchaseOrderStatus = 'PENDING' | 'RECEIVED'
 export type SalesOrderStatus = 'PENDING' | 'COMPLETED'

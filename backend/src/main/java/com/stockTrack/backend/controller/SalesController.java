@@ -1,5 +1,7 @@
 package com.stockTrack.backend.controller;
 
+// complete sale API
+
 import com.stockTrack.backend.entity.SalesOrder;
 import com.stockTrack.backend.service.SalesService;
 import lombok.RequiredArgsConstructor;

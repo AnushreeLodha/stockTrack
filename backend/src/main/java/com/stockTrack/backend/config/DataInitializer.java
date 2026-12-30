@@ -28,6 +28,7 @@ public class DataInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        // check by email so existing rows don't block seeding and changed passwords stay intact
         if (!userRepository.existsByEmailIgnoreCase(adminEmail)) {
             User admin = new User();
             admin.setFullName(adminName);

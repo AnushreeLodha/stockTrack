@@ -1,5 +1,7 @@
 package com.stockTrack.backend.controller;
 
+// warehouse CRUD API
+
 import com.stockTrack.backend.dto.MessageResponse;
 import com.stockTrack.backend.entity.Warehouse;
 import com.stockTrack.backend.service.WarehouseService;

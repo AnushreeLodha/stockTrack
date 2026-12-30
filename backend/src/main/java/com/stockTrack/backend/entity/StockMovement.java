@@ -6,6 +6,7 @@ import org.hibernate.annotations.Immutable;
 
 import java.time.LocalDateTime;
 
+// insert-only audit ledger; Hibernate blocks updates and all columns are non-updatable
 @Entity
 @Immutable
 @Table(name = "stock_movements")

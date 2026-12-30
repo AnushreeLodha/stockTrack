@@ -1,5 +1,7 @@
 package com.stockTrack.backend.service;
 
+// purchase order logic
+
 import com.stockTrack.backend.entity.PurchaseOrder;
 import com.stockTrack.backend.entity.PurchaseOrderStatus;
 import com.stockTrack.backend.entity.Supplier;

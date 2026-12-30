@@ -1,5 +1,7 @@
 package com.stockTrack.backend.service;
 
+// batch logic
+
 import com.stockTrack.backend.entity.Product;
 import com.stockTrack.backend.entity.ProductBatch;
 import com.stockTrack.backend.exception.BadRequestException;

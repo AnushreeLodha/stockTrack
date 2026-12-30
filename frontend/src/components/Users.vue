@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// admin users page
 import { onMounted, ref } from 'vue'
 import api, { extractErrorMessage } from '../services/api'
 import type { PageResponse, Role, User } from '../types'

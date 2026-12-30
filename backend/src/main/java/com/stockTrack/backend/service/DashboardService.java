@@ -1,5 +1,7 @@
 package com.stockTrack.backend.service;
 
+// admin and staff dashboards
+
 import com.stockTrack.backend.dto.DashboardResponse;
 import com.stockTrack.backend.dto.LowStockAlertDto;
 import com.stockTrack.backend.dto.NearExpiryAlertDto;

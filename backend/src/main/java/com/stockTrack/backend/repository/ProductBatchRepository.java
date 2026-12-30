@@ -1,5 +1,7 @@
 package com.stockTrack.backend.repository;
 
+// batch queries
+
 import com.stockTrack.backend.entity.ProductBatch;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
