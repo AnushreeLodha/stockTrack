@@ -1,13 +1,16 @@
+
 <script setup lang="ts">
-// login form
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { extractErrorMessage } from '../services/api'
+import { useAuth } from '../composables/useAuth'
 
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
+
+const { isValidEmail } = useAuth()
 
 const email = ref('')
 const password = ref('')
@@ -16,10 +19,27 @@ const submitting = ref(false)
 
 const submit = async () => {
   error.value = ''
+
+  if (!isValidEmail(email.value)) {
+    error.value = 'Please enter a valid email address.'
+    return
+  }
+
+  if (!password.value) {
+    error.value = 'Please enter your password.'
+    return
+  }
+
   submitting.value = true
+
   try {
     await auth.login(email.value, password.value)
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
+
+    const redirect =
+      typeof route.query.redirect === 'string'
+        ? route.query.redirect
+        : '/'
+
     router.push(redirect)
   } catch (err) {
     error.value = extractErrorMessage(err, 'Invalid email or password')
@@ -30,59 +50,54 @@ const submit = async () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white border border-slate-200 rounded-lg shadow-sm p-8">
-      <div class="mb-6">
-        <h1 class="text-2xl font-bold text-slate-900">stockTrack</h1>
-        <p class="text-sm text-slate-500 mt-1">Sign in to manage inventory and warehouses.</p>
-      </div>
+  <div class="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+    <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg">
+      <h1 class="text-3xl font-bold text-center mb-2">Welcome Back</h1>
+      <p class="text-gray-500 text-center mb-8">
+        Sign in to your account
+      </p>
 
-      <div
-        v-if="error"
-        class="mb-4 px-3 py-2 rounded border border-red-200 bg-red-50 text-red-700 text-sm"
-      >
-        {{ error }}
-      </div>
-
-      <form @submit.prevent="submit" class="space-y-4">
+      <form @submit.prevent="submit" class="space-y-5">
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+          <label class="block mb-2 font-medium">Email</label>
           <input
             v-model="email"
             type="email"
             required
-            autocomplete="username"
-            placeholder="admin@stocktrack.local"
-            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            placeholder="Enter your email"
+            class="w-full border rounded-lg px-4 py-3"
           />
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+          <label class="block mb-2 font-medium">Password</label>
           <input
             v-model="password"
             type="password"
             required
-            autocomplete="current-password"
-            placeholder="Enter password"
-            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            placeholder="Enter your password"
+            class="w-full border rounded-lg px-4 py-3"
           />
         </div>
+
+        <p v-if="error" class="text-red-600 text-sm">
+          {{ error }}
+        </p>
 
         <button
           type="submit"
           :disabled="submitting"
-          class="w-full bg-slate-900 text-white py-2.5 rounded-md text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
+          class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 disabled:opacity-50"
         >
-          {{ submitting ? 'Signing in...' : 'Sign In' }}
+          {{ submitting ? 'Signing in...' : 'Login' }}
         </button>
       </form>
 
-      <p class="text-sm text-slate-600 text-center mt-5">
-        New here?
-        <router-link to="/register" class="text-slate-900 font-medium hover:underline">
-          Create an account
-        </router-link>
+      <p class="text-center mt-6 text-gray-600">
+        Don't have an account?
+        <RouterLink to="/register" class="text-blue-600 font-medium">
+          Sign Up
+        </RouterLink>
       </p>
     </div>
   </div>

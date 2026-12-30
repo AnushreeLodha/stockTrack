@@ -1,38 +1,70 @@
+
 <script setup lang="ts">
-// signup form
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { extractErrorMessage } from '../services/api'
 import { useAuthStore } from '../stores/auth'
+import { useAuth } from '../composables/useAuth'
 import type { Role } from '../types'
 
 const router = useRouter()
 const auth = useAuthStore()
+
+const {
+  isValidEmail,
+  validatePassword,
+  validateConfirmPassword
+} = useAuth()
 
 const fullName = ref('')
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const role = ref<Role>('STAFF')
+
 const error = ref('')
 const submitting = ref(false)
 
 const submit = async () => {
   error.value = ''
 
-  if (password.value.length < 6) {
-    error.value = 'Password must be at least 6 characters.'
+  if (!fullName.value.trim()) {
+    error.value = 'Please enter your full name.'
     return
   }
 
-  if (password.value !== confirmPassword.value) {
-    error.value = 'Passwords do not match.'
+  if (!isValidEmail(email.value)) {
+    error.value = 'Please enter a valid email address.'
+    return
+  }
+
+  const passwordError = validatePassword(password.value)
+
+  if (passwordError) {
+    error.value = passwordError
+    return
+  }
+
+  const confirmError = validateConfirmPassword(
+    password.value,
+    confirmPassword.value
+  )
+
+  if (confirmError) {
+    error.value = confirmError
     return
   }
 
   submitting.value = true
+
   try {
-    await auth.register(fullName.value, email.value, password.value, role.value)
+    await auth.register(
+      fullName.value,
+      email.value,
+      password.value,
+      role.value
+    )
+
     router.push('/')
   } catch (err) {
     error.value = extractErrorMessage(err, 'Could not create account')
@@ -43,107 +75,95 @@ const submit = async () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white border border-slate-200 rounded-lg shadow-sm p-8">
-      <div class="mb-6">
-        <h1 class="text-2xl font-bold text-slate-900">stockTrack</h1>
-        <p class="text-sm text-slate-500 mt-1">Create an account to get started.</p>
-      </div>
+  <div class="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-8">
+    <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg">
+      <h1 class="text-3xl font-bold text-center mb-2">
+        Create Account
+      </h1>
 
-      <div
-        v-if="error"
-        class="mb-4 px-3 py-2 rounded border border-red-200 bg-red-50 text-red-700 text-sm"
-      >
-        {{ error }}
-      </div>
+      <p class="text-gray-500 text-center mb-8">
+        Register for your account
+      </p>
 
-      <form @submit.prevent="submit" class="space-y-4">
+      <form @submit.prevent="submit" class="space-y-5">
+
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+          <label class="block mb-2 font-medium">Full Name</label>
           <input
             v-model="fullName"
             type="text"
             required
-            placeholder="Enter full name"
-            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            placeholder="Enter your full name"
+            class="w-full border rounded-lg px-4 py-3"
           />
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+          <label class="block mb-2 font-medium">Email</label>
           <input
             v-model="email"
             type="email"
             required
-            autocomplete="username"
-            placeholder="you@company.com"
-            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            placeholder="Enter your email"
+            class="w-full border rounded-lg px-4 py-3"
           />
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Account Role</label>
-          <div class="grid grid-cols-2 gap-3">
-            <label
-              class="border rounded-md p-3 cursor-pointer text-sm"
-              :class="role === 'STAFF' ? 'border-slate-900 bg-slate-50' : 'border-slate-300'"
-            >
-              <input v-model="role" type="radio" value="STAFF" class="mr-2" />
-              <span class="font-medium text-slate-900">Staff</span>
-              <p class="text-xs text-slate-500 mt-1">Orders, transfers, adjustments, alerts</p>
-            </label>
+          <label class="block mb-2 font-medium">Account Role</label>
 
-            <label
-              class="border rounded-md p-3 cursor-pointer text-sm"
-              :class="role === 'ADMIN' ? 'border-slate-900 bg-slate-50' : 'border-slate-300'"
-            >
-              <input v-model="role" type="radio" value="ADMIN" class="mr-2" />
-              <span class="font-medium text-slate-900">Admin</span>
-              <p class="text-xs text-slate-500 mt-1">Full access, reports, user management</p>
-            </label>
-          </div>
+          <select
+            v-model="role"
+            class="w-full border rounded-lg px-4 py-3"
+          >
+            <option value="STAFF">Staff</option>
+            <option value="ADMIN">Admin</option>
+          </select>
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+          <label class="block mb-2 font-medium">Password</label>
           <input
             v-model="password"
             type="password"
             required
             minlength="6"
-            autocomplete="new-password"
-            placeholder="At least 6 characters"
-            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            placeholder="Enter password"
+            class="w-full border rounded-lg px-4 py-3"
           />
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Confirm Password</label>
+          <label class="block mb-2 font-medium">Confirm Password</label>
           <input
             v-model="confirmPassword"
             type="password"
             required
             minlength="6"
-            autocomplete="new-password"
-            placeholder="Re-enter password"
-            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            placeholder="Confirm password"
+            class="w-full border rounded-lg px-4 py-3"
           />
         </div>
+
+        <p v-if="error" class="text-red-600 text-sm">
+          {{ error }}
+        </p>
 
         <button
           type="submit"
           :disabled="submitting"
-          class="w-full bg-slate-900 text-white py-2.5 rounded-md text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
+          class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 disabled:opacity-50"
         >
-          {{ submitting ? 'Creating account...' : 'Create Account' }}
+          {{ submitting ? 'Creating Account...' : 'Register' }}
         </button>
+
       </form>
 
-      <p class="text-sm text-slate-600 text-center mt-5">
+      <p class="text-center mt-6 text-gray-600">
         Already have an account?
-        <router-link to="/login" class="text-slate-900 font-medium hover:underline">
-          Sign in
-        </router-link>
+        <RouterLink to="/login" class="text-blue-600 font-medium">
+          Sign In
+        </RouterLink>
       </p>
     </div>
   </div>
