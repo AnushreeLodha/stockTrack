@@ -1,42 +1,51 @@
 package com.stockTrack.backend.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import com.stockTrack.backend.dto.MessageResponse;
 import com.stockTrack.backend.entity.Supplier;
 import com.stockTrack.backend.service.SupplierService;
-
-import java.util.List;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/suppliers")
+@RequiredArgsConstructor
 public class SupplierController {
 
-    @Autowired
-    SupplierService service;
+    private final SupplierService service;
 
     @PostMapping
-    public Supplier addSupplier(@RequestBody Supplier supplier) {
-        return service.addSupplier(supplier);
+    public ResponseEntity<Supplier> addSupplier(@Valid @RequestBody Supplier supplier) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addSupplier(supplier));
     }
 
     @GetMapping
-    public List<Supplier> getAllSuppliers() {
-        return service.getAllSuppliers();
+    public ResponseEntity<Page<Supplier>> getSuppliers(
+            @RequestParam(required = false) String search,
+            @PageableDefault(size = 10, sort = "name", direction = Sort.Direction.ASC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(service.getSuppliers(search, pageable));
     }
 
     @GetMapping("/{id}")
-    public Supplier getSupplierById(@PathVariable Long id) {
-        return service.getSupplierById(id);
+    public ResponseEntity<Supplier> getSupplierById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getSupplierById(id));
     }
 
     @PutMapping("/{id}")
-    public Supplier updateSupplier(@PathVariable Long id, @RequestBody Supplier supplier) {
-        return service.updateSupplier(id, supplier);
+    public ResponseEntity<Supplier> updateSupplier(@PathVariable Long id, @Valid @RequestBody Supplier supplier) {
+        return ResponseEntity.ok(service.updateSupplier(id, supplier));
     }
 
     @DeleteMapping("/{id}")
-    public String deleteSupplier(@PathVariable Long id) {
+    public ResponseEntity<MessageResponse> deleteSupplier(@PathVariable Long id) {
         service.deleteSupplier(id);
-        return "Supplier deleted successfully";
+        return ResponseEntity.ok(new MessageResponse("Supplier deleted successfully"));
     }
 }

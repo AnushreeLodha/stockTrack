@@ -1,42 +1,51 @@
 package com.stockTrack.backend.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import com.stockTrack.backend.dto.MessageResponse;
 import com.stockTrack.backend.entity.Warehouse;
 import com.stockTrack.backend.service.WarehouseService;
-
-import java.util.List;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/warehouses")
+@RequiredArgsConstructor
 public class WarehouseController {
 
-    @Autowired
-    WarehouseService service;
+    private final WarehouseService service;
 
     @PostMapping
-    public Warehouse addWarehouse(@RequestBody Warehouse warehouse) {
-        return service.addWarehouse(warehouse);
+    public ResponseEntity<Warehouse> addWarehouse(@Valid @RequestBody Warehouse warehouse) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addWarehouse(warehouse));
     }
 
     @GetMapping
-    public List<Warehouse> getAllWarehouses() {
-        return service.getAllWarehouses();
+    public ResponseEntity<Page<Warehouse>> getWarehouses(
+            @RequestParam(required = false) String search,
+            @PageableDefault(size = 10, sort = "name", direction = Sort.Direction.ASC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(service.getWarehouses(search, pageable));
     }
 
     @GetMapping("/{id}")
-    public Warehouse getWarehouseById(@PathVariable Long id) {
-        return service.getWarehouseById(id);
+    public ResponseEntity<Warehouse> getWarehouseById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getWarehouseById(id));
     }
 
     @PutMapping("/{id}")
-    public Warehouse updateWarehouse(@PathVariable Long id, @RequestBody Warehouse warehouse) {
-        return service.updateWarehouse(id, warehouse);
+    public ResponseEntity<Warehouse> updateWarehouse(@PathVariable Long id, @Valid @RequestBody Warehouse warehouse) {
+        return ResponseEntity.ok(service.updateWarehouse(id, warehouse));
     }
 
     @DeleteMapping("/{id}")
-    public String deleteWarehouse(@PathVariable Long id) {
+    public ResponseEntity<MessageResponse> deleteWarehouse(@PathVariable Long id) {
         service.deleteWarehouse(id);
-        return "Warehouse deleted successfully";
+        return ResponseEntity.ok(new MessageResponse("Warehouse deleted successfully"));
     }
 }

@@ -1,8 +1,27 @@
 package com.stockTrack.backend.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
 import com.stockTrack.backend.entity.Product;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
+    boolean existsBySkuIgnoreCase(String sku);
+
+    @Query("""
+            SELECT p FROM Product p
+            WHERE (:search IS NULL OR :search = ''
+                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(p.sku) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(COALESCE(p.description, '')) LIKE LOWER(CONCAT('%', :search, '%')))
+              AND (:categoryId IS NULL OR p.category.id = :categoryId)
+            """)
+    Page<Product> search(
+            @Param("search") String search,
+            @Param("categoryId") Long categoryId,
+            Pageable pageable
+    );
 }

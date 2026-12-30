@@ -1,64 +1,69 @@
 package com.stockTrack.backend.service;
 
 import com.stockTrack.backend.entity.SalesOrder;
+import com.stockTrack.backend.entity.SalesOrderStatus;
+import com.stockTrack.backend.entity.Warehouse;
+import com.stockTrack.backend.exception.ConflictException;
+import com.stockTrack.backend.exception.ResourceNotFoundException;
 import com.stockTrack.backend.repository.SalesOrderRepository;
 import com.stockTrack.backend.repository.WarehouseRepository;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.time.LocalDate;
 
 @Service
+@RequiredArgsConstructor
 public class SalesOrderService {
 
-    @Autowired
-    private SalesOrderRepository orderRepository;
-
-    @Autowired
-    private WarehouseRepository warehouseRepository;
+    private final SalesOrderRepository orderRepository;
+    private final WarehouseRepository warehouseRepository;
 
     public SalesOrder addOrder(SalesOrder order) {
-
-        Long warehouseId = order.getWarehouse().getId();
-
-        order.setWarehouse(
-                warehouseRepository.findById(warehouseId).orElse(null)
-        );
-
+        Warehouse warehouse = warehouseRepository.findById(order.getWarehouse().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Warehouse not found: " + order.getWarehouse().getId()));
+        order.setWarehouse(warehouse);
+        order.setStatus(SalesOrderStatus.PENDING);
         return orderRepository.save(order);
     }
 
-    public List<SalesOrder> getAllOrders() {
-        return orderRepository.findAll();
+    public Page<SalesOrder> getOrders(
+            String search,
+            SalesOrderStatus status,
+            Long warehouseId,
+            LocalDate startDate,
+            LocalDate endDate,
+            Pageable pageable
+    ) {
+        return orderRepository.search(search, status, warehouseId, startDate, endDate, pageable);
     }
 
     public SalesOrder getOrderById(Long id) {
-        return orderRepository.findById(id).orElse(null);
+        return orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Sales order not found: " + id));
     }
 
     public SalesOrder updateOrder(Long id, SalesOrder order) {
-
-        SalesOrder existing = orderRepository.findById(id).orElse(null);
-
-        if (existing != null) {
-            existing.setCustomerName(order.getCustomerName());
-            existing.setOrderDate(order.getOrderDate());
-            existing.setStatus(order.getStatus());
-
-            Long warehouseId = order.getWarehouse().getId();
-
-            existing.setWarehouse(
-                    warehouseRepository.findById(warehouseId).orElse(null)
-            );
-
-            return orderRepository.save(existing);
+        SalesOrder existing = getOrderById(id);
+        if (existing.getStatus() == SalesOrderStatus.COMPLETED) {
+            throw new ConflictException("Completed sales orders cannot be modified");
         }
+        Warehouse warehouse = warehouseRepository.findById(order.getWarehouse().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Warehouse not found: " + order.getWarehouse().getId()));
 
-        return null;
+        existing.setCustomerName(order.getCustomerName());
+        existing.setOrderDate(order.getOrderDate());
+        existing.setWarehouse(warehouse);
+        return orderRepository.save(existing);
     }
 
     public void deleteOrder(Long id) {
-        orderRepository.deleteById(id);
+        SalesOrder existing = getOrderById(id);
+        if (existing.getStatus() == SalesOrderStatus.COMPLETED) {
+            throw new ConflictException("Completed sales orders cannot be deleted");
+        }
+        orderRepository.delete(existing);
     }
 }

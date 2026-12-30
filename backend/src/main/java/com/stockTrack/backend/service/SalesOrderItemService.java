@@ -1,61 +1,71 @@
 package com.stockTrack.backend.service;
 
+import com.stockTrack.backend.entity.Product;
+import com.stockTrack.backend.entity.SalesOrder;
 import com.stockTrack.backend.entity.SalesOrderItem;
+import com.stockTrack.backend.entity.SalesOrderStatus;
+import com.stockTrack.backend.exception.ConflictException;
+import com.stockTrack.backend.exception.ResourceNotFoundException;
+import com.stockTrack.backend.repository.ProductRepository;
 import com.stockTrack.backend.repository.SalesOrderItemRepository;
 import com.stockTrack.backend.repository.SalesOrderRepository;
-import com.stockTrack.backend.repository.ProductRepository;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class SalesOrderItemService {
 
-    @Autowired
-    private SalesOrderItemRepository itemRepository;
-
-    @Autowired
-    private SalesOrderRepository orderRepository;
-
-    @Autowired
-    private ProductRepository productRepository;
+    private final SalesOrderItemRepository itemRepository;
+    private final SalesOrderRepository orderRepository;
+    private final ProductRepository productRepository;
 
     public SalesOrderItem addItem(SalesOrderItem item) {
+        SalesOrder order = orderRepository.findById(item.getSalesOrder().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Sales order not found: " + item.getSalesOrder().getId()));
+        if (order.getStatus() == SalesOrderStatus.COMPLETED) {
+            throw new ConflictException("Cannot add items to a completed sales order");
+        }
+        Product product = productRepository.findById(item.getProduct().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + item.getProduct().getId()));
 
-        Long orderId = item.getSalesOrder().getId();
-        Long productId = item.getProduct().getId();
-
-        item.setSalesOrder(orderRepository.findById(orderId).orElse(null));
-        item.setProduct(productRepository.findById(productId).orElse(null));
-
+        item.setSalesOrder(order);
+        item.setProduct(product);
         return itemRepository.save(item);
     }
 
-    public List<SalesOrderItem> getAllItems() {
-        return itemRepository.findAll();
+    public Page<SalesOrderItem> getItems(String search, Long salesOrderId, Pageable pageable) {
+        return itemRepository.search(search, salesOrderId, pageable);
+    }
+
+    public List<SalesOrderItem> getItemsByOrderId(Long orderId) {
+        return itemRepository.findBySalesOrderId(orderId);
     }
 
     public SalesOrderItem getItemById(Long id) {
-        return itemRepository.findById(id).orElse(null);
+        return itemRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Sales order item not found: " + id));
     }
 
     public SalesOrderItem updateItem(Long id, SalesOrderItem item) {
-
-        SalesOrderItem existing = itemRepository.findById(id).orElse(null);
-
-        if (existing != null) {
-            existing.setQuantity(item.getQuantity());
-            existing.setSellingPrice(item.getSellingPrice());
-
-            return itemRepository.save(existing);
+        SalesOrderItem existing = getItemById(id);
+        if (existing.getSalesOrder().getStatus() == SalesOrderStatus.COMPLETED) {
+            throw new ConflictException("Cannot modify items on a completed sales order");
         }
-
-        return null;
+        existing.setQuantity(item.getQuantity());
+        existing.setSellingPrice(item.getSellingPrice());
+        return itemRepository.save(existing);
     }
 
     public void deleteItem(Long id) {
-        itemRepository.deleteById(id);
+        SalesOrderItem existing = getItemById(id);
+        if (existing.getSalesOrder().getStatus() == SalesOrderStatus.COMPLETED) {
+            throw new ConflictException("Cannot delete items from a completed sales order");
+        }
+        itemRepository.delete(existing);
     }
 }

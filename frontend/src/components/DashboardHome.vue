@@ -1,0 +1,12 @@
+<script setup lang="ts">
+import { useAuthStore } from '../stores/auth'
+import Dashboard from './Dashboard.vue'
+import StaffDashboard from './StaffDashboard.vue'
+
+const auth = useAuthStore()
+</script>
+
+<template>
+  <Dashboard v-if="auth.isAdmin" />
+  <StaffDashboard v-else />
+</template>

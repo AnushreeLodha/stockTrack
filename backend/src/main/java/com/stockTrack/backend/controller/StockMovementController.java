@@ -1,38 +1,43 @@
 package com.stockTrack.backend.controller;
 
+import com.stockTrack.backend.entity.MovementType;
 import com.stockTrack.backend.entity.StockMovement;
 import com.stockTrack.backend.service.StockMovementService;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/stock-movements")
+@RequiredArgsConstructor
 public class StockMovementController {
 
-    @Autowired
-    private StockMovementService service;
-
-    @PostMapping
-    public StockMovement addMovement(@RequestBody StockMovement movement) {
-        return service.addMovement(movement);
-    }
+    private final StockMovementService service;
 
     @GetMapping
-    public List<StockMovement> getAllMovements() {
-        return service.getAllMovements();
+    public ResponseEntity<Page<StockMovement>> getMovements(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Long warehouseId,
+            @RequestParam(required = false) Long productId,
+            @RequestParam(required = false) MovementType movementType,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            @PageableDefault(size = 15, sort = "movementDate", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(service.getMovements(
+                search, warehouseId, productId, movementType, startDate, endDate, pageable
+        ));
     }
 
     @GetMapping("/{id}")
-    public StockMovement getMovementById(@PathVariable Long id) {
-        return service.getMovementById(id);
-    }
-
-    @DeleteMapping("/{id}")
-    public String deleteMovement(@PathVariable Long id) {
-        service.deleteMovement(id);
-        return "Stock movement deleted successfully";
+    public ResponseEntity<StockMovement> getMovementById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getMovementById(id));
     }
 }

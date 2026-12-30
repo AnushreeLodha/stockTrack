@@ -1,43 +1,59 @@
 package com.stockTrack.backend.controller;
 
+import com.stockTrack.backend.dto.MessageResponse;
 import com.stockTrack.backend.entity.SalesOrderItem;
 import com.stockTrack.backend.service.SalesOrderItemService;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/sales-order-items")
+@RequiredArgsConstructor
 public class SalesOrderItemController {
 
-    @Autowired
-    private SalesOrderItemService service;
+    private final SalesOrderItemService service;
 
     @PostMapping
-    public SalesOrderItem addItem(@RequestBody SalesOrderItem item) {
-        return service.addItem(item);
+    public ResponseEntity<SalesOrderItem> addItem(@Valid @RequestBody SalesOrderItem item) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addItem(item));
     }
 
     @GetMapping
-    public List<SalesOrderItem> getAllItems() {
-        return service.getAllItems();
+    public ResponseEntity<Page<SalesOrderItem>> getItems(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Long salesOrderId,
+            @PageableDefault(size = 15, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(service.getItems(search, salesOrderId, pageable));
+    }
+
+    @GetMapping("/order/{orderId}")
+    public ResponseEntity<List<SalesOrderItem>> getItemsByOrder(@PathVariable Long orderId) {
+        return ResponseEntity.ok(service.getItemsByOrderId(orderId));
     }
 
     @GetMapping("/{id}")
-    public SalesOrderItem getItemById(@PathVariable Long id) {
-        return service.getItemById(id);
+    public ResponseEntity<SalesOrderItem> getItemById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getItemById(id));
     }
 
     @PutMapping("/{id}")
-    public SalesOrderItem updateItem(@PathVariable Long id, @RequestBody SalesOrderItem item) {
-        return service.updateItem(id, item);
+    public ResponseEntity<SalesOrderItem> updateItem(@PathVariable Long id, @Valid @RequestBody SalesOrderItem item) {
+        return ResponseEntity.ok(service.updateItem(id, item));
     }
 
     @DeleteMapping("/{id}")
-    public String deleteItem(@PathVariable Long id) {
+    public ResponseEntity<MessageResponse> deleteItem(@PathVariable Long id) {
         service.deleteItem(id);
-        return "Sales order item deleted successfully";
+        return ResponseEntity.ok(new MessageResponse("Sales order item deleted successfully"));
     }
 }

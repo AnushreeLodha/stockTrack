@@ -1,60 +1,40 @@
 package com.stockTrack.backend.service;
 
+import com.stockTrack.backend.entity.MovementType;
 import com.stockTrack.backend.entity.StockMovement;
+import com.stockTrack.backend.exception.ResourceNotFoundException;
 import com.stockTrack.backend.repository.StockMovementRepository;
-import com.stockTrack.backend.repository.ProductRepository;
-import com.stockTrack.backend.repository.WarehouseRepository;
-import com.stockTrack.backend.repository.ProductBatchRepository;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Service
+@RequiredArgsConstructor
 public class StockMovementService {
 
-    @Autowired
-    private StockMovementRepository movementRepository;
+    private final StockMovementRepository movementRepository;
 
-    @Autowired
-    private ProductRepository productRepository;
-
-    @Autowired
-    private WarehouseRepository warehouseRepository;
-
-    @Autowired
-    private ProductBatchRepository batchRepository;
-
-    public StockMovement addMovement(StockMovement movement) {
-
-        Long productId = movement.getProduct().getId();
-        Long warehouseId = movement.getWarehouse().getId();
-
-        movement.setProduct(productRepository.findById(productId).orElse(null));
-        movement.setWarehouse(warehouseRepository.findById(warehouseId).orElse(null));
-
-        if (movement.getBatch() != null) {
-            Long batchId = movement.getBatch().getId();
-            movement.setBatch(batchRepository.findById(batchId).orElse(null));
-        }
-
-        if (movement.getMovementDate() == null) {
-            movement.setMovementDate(java.time.LocalDateTime.now());
-        }
-
-        return movementRepository.save(movement);
-    }
-
-    public List<StockMovement> getAllMovements() {
-        return movementRepository.findAll();
+    public Page<StockMovement> getMovements(
+            String search,
+            Long warehouseId,
+            Long productId,
+            MovementType movementType,
+            LocalDate startDate,
+            LocalDate endDate,
+            Pageable pageable
+    ) {
+        LocalDateTime start = startDate != null ? startDate.atStartOfDay() : null;
+        LocalDateTime end = endDate != null ? endDate.atTime(LocalTime.MAX) : null;
+        return movementRepository.search(search, warehouseId, productId, movementType, start, end, pageable);
     }
 
     public StockMovement getMovementById(Long id) {
-        return movementRepository.findById(id).orElse(null);
-    }
-
-    public void deleteMovement(Long id) {
-        movementRepository.deleteById(id);
+        return movementRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Stock movement not found: " + id));
     }
 }

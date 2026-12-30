@@ -1,7 +1,9 @@
 package com.stockTrack.backend.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+
 import java.time.LocalDate;
 
 @Entity
@@ -13,15 +15,21 @@ public class PurchaseOrder {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message = "Order date is required")
+    @Column(nullable = false)
     private LocalDate orderDate;
 
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PurchaseOrderStatus status = PurchaseOrderStatus.PENDING;
 
-    @ManyToOne
+    @NotNull(message = "Supplier is required")
+    @ManyToOne(optional = false)
     @JoinColumn(name = "supplier_id", nullable = false)
     private Supplier supplier;
 
-    @ManyToOne
+    @NotNull(message = "Warehouse is required")
+    @ManyToOne(optional = false)
     @JoinColumn(name = "warehouse_id", nullable = false)
     private Warehouse warehouse;
 }

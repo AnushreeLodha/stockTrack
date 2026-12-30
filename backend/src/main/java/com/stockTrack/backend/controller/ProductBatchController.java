@@ -1,41 +1,53 @@
 package com.stockTrack.backend.controller;
 
+import com.stockTrack.backend.dto.MessageResponse;
 import com.stockTrack.backend.entity.ProductBatch;
 import com.stockTrack.backend.service.ProductBatchService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
 
 @RestController
 @RequestMapping("/batches")
+@RequiredArgsConstructor
 public class ProductBatchController {
 
-    @Autowired
-    private ProductBatchService service;
+    private final ProductBatchService service;
 
     @PostMapping
-    public ProductBatch addBatch(@RequestBody ProductBatch batch) {
-        return service.addBatch(batch);
+    public ResponseEntity<ProductBatch> addBatch(@Valid @RequestBody ProductBatch batch) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addBatch(batch));
     }
 
     @GetMapping
-    public List<ProductBatch> getAllBatches() {
-        return service.getAllBatches();
+    public ResponseEntity<Page<ProductBatch>> getBatches(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Long productId,
+            @RequestParam(required = false) String expiryStatus,
+            @PageableDefault(size = 10, sort = "expiryDate", direction = Sort.Direction.ASC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(service.getBatches(search, productId, expiryStatus, pageable));
     }
 
     @GetMapping("/{id}")
-    public ProductBatch getBatchById(@PathVariable Long id) {
-        return service.getBatchById(id);
+    public ResponseEntity<ProductBatch> getBatchById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getBatchById(id));
     }
 
     @PutMapping("/{id}")
-    public ProductBatch updateBatch(@PathVariable Long id, @RequestBody ProductBatch batch) {
-        return service.updateBatch(id, batch);
+    public ResponseEntity<ProductBatch> updateBatch(@PathVariable Long id, @Valid @RequestBody ProductBatch batch) {
+        return ResponseEntity.ok(service.updateBatch(id, batch));
     }
 
     @DeleteMapping("/{id}")
-    public String deleteBatch(@PathVariable Long id) {
+    public ResponseEntity<MessageResponse> deleteBatch(@PathVariable Long id) {
         service.deleteBatch(id);
-        return "Batch deleted successfully";
+        return ResponseEntity.ok(new MessageResponse("Batch deleted successfully"));
     }
 }
